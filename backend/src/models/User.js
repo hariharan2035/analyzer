@@ -8,12 +8,13 @@ const userSchema = new mongoose.Schema(
     fullName: { type: String, required: true },
     email: { type: String, required: true, unique: true, lowercase: true },
     password: { type: String, required: true },
-    role: { type: String, enum: ['student', 'admin', 'coe'], default: 'student' },
+    role: { type: String, enum: ['student', 'admin', 'coe', 'teacher'], default: 'student' },
 
     // Student-only fields
     rollNumber: { type: String },
     standard: { type: String, required: function () { return this.role === 'student'; } }, // Class/Grade
     section: { type: String }, // e.g., 'A', 'B'
+    address: { type: String, default: 'Address not provided' },
     group: {
       type: String,
       enum: ['Computer Science', 'Biology', 'Commerce'],
@@ -24,8 +25,9 @@ const userSchema = new mongoose.Schema(
     isActive: { type: Boolean, default: true },
 
     // Overall Performance (Calculated from ExamRecords)
-    overallPercentage: { type: Number },
-    overallGrade: { type: String } // e.g., 'A', 'B'
+    overallPercentage: { type: Number, default: 0 },
+    overallGrade: { type: String, default: 'N/A' }, // e.g., 'A', 'B'
+    attendancePercentage: { type: Number, default: 0 }
   },
   { timestamps: true }
 );

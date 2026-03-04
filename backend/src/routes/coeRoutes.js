@@ -14,5 +14,6 @@ router.put('/marks/:id', updateMarks);
 router.delete('/marks/:id', deleteMarks);
 router.get('/dashboard', getDashboardStats);
 router.get('/students', coeController.getStudents);
+router.put('/student-details/:id', coeController.updateStudentDetails);
 
 module.exports = router;

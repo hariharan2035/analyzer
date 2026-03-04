@@ -157,13 +157,35 @@ exports.getDashboardStats = async (req, res) => {
     }
 };
 
+// @desc    Update student details (address and attendance)
+// @route   PUT /api/coe/student-details/:id
+// @access  Private (COE only)
+exports.updateStudentDetails = async (req, res) => {
+    try {
+        const { attendancePercentage, address } = req.body;
+        const student = await User.findByIdAndUpdate(
+            req.params.id,
+            { attendancePercentage, address },
+            { new: true, runValidators: true }
+        );
+
+        if (!student || student.role !== 'student') {
+            return res.status(404).json({ message: 'Student not found' });
+        }
+
+        res.json({ message: 'Student details updated successfully', student });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
 // @desc    Get all students for selection
 // @route   GET /api/coe/students
 // @access  Private (COE only)
 exports.getStudents = async (req, res) => {
     try {
         const students = await User.find({ role: 'student' })
-            .select('_id fullName rollNumber standard group')
+            .select('_id fullName rollNumber standard group attendancePercentage address')
             .sort({ standard: 1, fullName: 1 });
         res.json(students);
     } catch (error) {

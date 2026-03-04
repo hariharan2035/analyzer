@@ -3,7 +3,7 @@ const router = express.Router();
 const { protect, adminOnly } = require('../middleware/authMiddleware');
 const {
   getAllStudents,
-  createStudent,
+  createUser,
   getStudentById,
   updateStudent,
   deleteStudent,
@@ -11,13 +11,14 @@ const {
   updateStudentStatus,
   getPerformanceConfig,
   updatePerformanceConfig,
-  getAnalyticsOverview
+  getAnalyticsOverview,
+  recalculateAnalytics
 } = require('../controllers/adminController');
 
 router.use(protect, adminOnly);
 
 router.get('/students', getAllStudents);
-router.post('/students', createStudent);
+router.post('/users', createUser);
 router.get('/students/:id', getStudentById);
 router.put('/students/:id', updateStudent);
 router.delete('/students/:id', deleteStudent);
@@ -28,6 +29,7 @@ router.get('/performance-config', getPerformanceConfig);
 router.put('/performance-config', updatePerformanceConfig);
 
 router.get('/analytics/overview', getAnalyticsOverview);
+router.post('/analytics/recalculate', recalculateAnalytics);
 
 module.exports = router;
 

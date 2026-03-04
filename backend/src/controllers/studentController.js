@@ -33,8 +33,10 @@ exports.getProfileWithAnalysis = async (req, res) => {
         rollNumber: student.rollNumber,
         standard: student.standard,
         section: student.section,
+        address: student.address,
         overallPercentage: student.overallPercentage,
         overallGrade: student.overallGrade,
+        attendancePercentage: student.attendancePercentage,
         examRecords // Including raw records for frontend to process/display
       },
       weakSubjects

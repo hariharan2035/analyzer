@@ -14,33 +14,42 @@ exports.getAllStudents = async (req, res) => {
 
 // POST /api/admin/students
 // POST /api/admin/students
-exports.createStudent = async (req, res) => {
+// POST /api/admin/users
+exports.createUser = async (req, res) => {
   try {
-    const { fullName, email, password, rollNumber, standard, section, group } = req.body;
+    const { fullName, email, password, role, rollNumber, standard, section, group } = req.body;
 
     const existing = await User.findOne({ email });
     if (existing) return res.status(400).json({ message: 'Email already in use' });
 
-    const student = await User.create({
+    // Validate role
+    const validRoles = ['student', 'teacher', 'coe', 'admin'];
+    const userRole = role && validRoles.includes(role) ? role : 'student';
+
+    // Build user object
+    const userData = {
       fullName,
       email,
       password,
-      role: 'student',
-      rollNumber,
-      standard,
-      section,
-      group
-    });
+      role: userRole
+    };
+
+    // If student, add student fields
+    if (userRole === 'student') {
+      userData.rollNumber = rollNumber;
+      userData.standard = standard;
+      userData.section = section;
+      userData.group = group;
+    }
+
+    const user = await User.create(userData);
 
     res.status(201).json({
-      _id: student._id,
-      fullName: student.fullName,
-      email: student.email,
-      rollNumber: student.rollNumber,
-      standard: student.standard,
-      section: student.section,
-      group: student.group,
-      isActive: student.isActive
+      _id: user._id,
+      fullName: user.fullName,
+      email: user.email,
+      role: user.role,
+      isActive: user.isActive
     });
   } catch (err) {
     console.error(err);
@@ -236,6 +245,47 @@ exports.getAnalyticsOverview = async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: 'Server error' });
+  }
+};
+
+// POST /api/admin/analytics/recalculate
+exports.recalculateAnalytics = async (req, res) => {
+  try {
+    const ExamRecord = require('../models/ExamRecord');
+    const students = await User.find({ role: 'student' });
+
+    let updatedCount = 0;
+
+    for (const student of students) {
+      const records = await ExamRecord.find({ student: student._id });
+
+      let overallPercentage = 0;
+      let overallGrade = 'N/A';
+
+      if (records.length > 0) {
+        const totalMarks = records.reduce((sum, r) => sum + r.marks, 0);
+        overallPercentage = Number((totalMarks / records.length).toFixed(2));
+
+        if (overallPercentage >= 90) overallGrade = 'A+';
+        else if (overallPercentage >= 80) overallGrade = 'A';
+        else if (overallPercentage >= 70) overallGrade = 'B+';
+        else if (overallPercentage >= 60) overallGrade = 'B';
+        else if (overallPercentage >= 50) overallGrade = 'C';
+        else if (overallPercentage >= 40) overallGrade = 'D';
+        else overallGrade = 'F';
+      }
+
+      student.overallPercentage = overallPercentage;
+      student.overallGrade = overallGrade;
+      // Skip validation for this recalculation to avoid partial failure if old data is weird
+      await student.save({ validateBeforeSave: false });
+      updatedCount++;
+    }
+
+    res.json({ message: `Recalculated scores for ${updatedCount} students` });
+  } catch (err) {
+    console.error('Recalculation error:', err);
+    res.status(500).json({ message: 'Server error during recalculation' });
   }
 };
 
